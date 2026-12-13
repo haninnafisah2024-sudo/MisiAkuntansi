@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misi Kartu Utang Piutang</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#2c6e6c;--sea2:#1f5755;--parch:#f5e9c9;--parch2:#ecdcb0;--wood:#6b4a2b;--wood2:#4a3320;--ink:#3b2a14;--muted:#7a6444;--line:#cdb88a;--pri:#2f7a62;--pri2:#23604d;--soft:#e9dfbc;--accent:#b8651b;--ok:#2f7a4a;--okbg:#e1efc9;--bad:#a5392f;--badbg:#f5d9ca}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);line-height:1.6;min-height:100vh;background-color:var(--sea);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M10 20q10-8 20 0t20 0' fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='2'/%3E%3Cpath d='M70 48q10-8 20 0t20 0' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='2'/%3E%3C/svg%3E"),radial-gradient(900px 500px at 50% 0,rgba(255,255,255,.12),transparent 65%),linear-gradient(180deg,#2f7472,#1d5452);background-attachment:fixed}
+h1,h2,h3,.brand,.big{font-family:Fraunces,Georgia,serif;color:var(--wood2);letter-spacing:.2px}
+h1{font-size:36px;margin:0 0 6px}h2{font-size:26px;margin:0 0 8px}h3{font-size:20px;margin:0 0 6px}
+header{background:linear-gradient(180deg,#7a5632,#5a3f26);border-bottom:4px solid #3b2a14;color:#fbeed0;padding:10px 20px;position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 16px rgba(0,0,0,.35);
+ background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#7a5632,#5a3f26)}
+header .brand{font-weight:700;font-size:20px;cursor:pointer;color:#fbeed0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+header .sp{flex:1}
+.pill{background:var(--parch);color:var(--wood2);padding:3px 14px;border-radius:6px;font-size:13px;font-weight:600;border:2px solid #3b2a14;box-shadow:0 2px 0 #3b2a14}
+button.pill{padding:3px 12px;font-size:13px;background:var(--parch);color:var(--wood2);box-shadow:0 2px 0 #3b2a14;border:2px solid #3b2a14}button.pill:hover{background:#fff3d2;transform:none}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background-color:var(--parch);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+ border-radius:10px;padding:24px;margin-bottom:20px;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--parch),0 0 0 4px var(--wood),0 14px 26px rgba(0,0,0,.35),inset 0 0 40px rgba(120,80,30,.22)}
+.muted{color:var(--muted);font-size:14px}
+main>p.muted,main>p.center,.mapwrap .muted{color:#d9eee8}
+button{font:inherit;cursor:pointer;border:2px solid #3b2a14;border-radius:8px;padding:9px 20px;font-weight:700;color:#fbeed0;background:linear-gradient(180deg,#8a6038,#6b4a2b);box-shadow:0 4px 0 #3b2a14;transition:.12s;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+button:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 5px 0 #3b2a14}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2a14}
+button.sec{background:var(--parch);color:var(--wood2);text-shadow:none}
+button.opt{display:block;width:100%;text-align:left;background:#fbf2d8;color:var(--ink);margin:10px 0;font-weight:500;text-shadow:none;box-shadow:0 3px 0 #b9a169;border-color:#8a6a43}
+button.opt:hover{background:#fff7e0}
+button.opt.right{background:var(--okbg);border-color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+button.opt.wrong{background:var(--badbg);border-color:var(--bad);box-shadow:0 3px 0 var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+button:disabled{opacity:.65;cursor:default;transform:none}
+input[type=text]{font:inherit;padding:9px 12px;border:2px solid var(--wood);border-radius:8px;width:100%;min-width:110px;background:#fffaea;color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(47,122,98,.25)}
+.hero{text-align:center;padding:34px 28px;border-radius:10px;margin-bottom:22px;background-color:var(--parch);border:3px solid var(--wood);box-shadow:0 0 0 2px var(--parch),0 0 0 4px var(--wood),0 14px 26px rgba(0,0,0,.35),inset 0 0 50px rgba(120,80,30,.25)}
+.hero .crest{font-size:40px}
+.hero h1{color:var(--wood2)}.hero p{color:var(--muted);max-width:620px;margin:8px auto}
+.hero b{color:var(--pri2)}
+.hero input{text-align:center;font-size:17px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.mis{background:var(--parch);border-radius:10px;padding:16px;cursor:pointer;display:flex;gap:14px;align-items:center;border:3px solid var(--wood);box-shadow:0 4px 0 #3b2a14;transition:.15s;position:relative;animation:fade .4s both}
+.mis:hover{transform:translateY(-3px);box-shadow:0 7px 0 #3b2a14}
+.mis .ic{font-size:26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fbf3dc;border:3px solid var(--wood);flex:none}
+.mis b{display:block;font-family:Fraunces,serif;font-size:17px;color:var(--wood2);line-height:1.25}
+.mis .num{display:none}
+.mis.done{background:#e8f0cd}
+.mis.done:after{content:"✓ Selesai";position:absolute;right:12px;bottom:10px;color:var(--ok);font-size:12px;font-weight:700}
+.stars{letter-spacing:2px;color:#cdbf9e;font-size:16px}.stars .on{color:var(--accent)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:4px;margin:4px 6px 4px 0;border:1px solid rgba(0,0,0,.15)}
+.tag.hi{background:#d3ebc4;color:#27633a}.tag.mid{background:#f6e3a6;color:#7a5a00}.tag.lo{background:#f4cfb0;color:#8f3b0a}.tag.no{background:#d6d4ee;color:#2d2f75}
+.bar{height:12px;background:#d8c595;border:2px solid var(--wood);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,#3f8a5c 0 10px,#4c9a6b 10px 20px);transition:width .5s}
+.tw{overflow-x:auto;border-radius:8px;border:2px solid var(--wood)}
+table.kt{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;background:#fbf3dc}
+.kt th{background:var(--wood);color:#fbeed0;padding:10px;text-align:left;font-weight:700;font-family:Fraunces,serif}
+.kt td{border-bottom:1px dashed var(--line);padding:8px 10px;vertical-align:middle}
+.kt tr.ok td{background:var(--okbg)}.kt tr.bad td{background:var(--badbg)}
+.kt tr.pickrow{cursor:pointer}.kt tr.pickrow:hover td{background:#f6e9bd}.kt tr.sel td{background:#efd98f!important}
+.kt td.sal{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cell{min-width:95px;text-align:center}
+.cell button{padding:5px 10px;font-size:13px;background:#f3e6c0;color:var(--muted);border:2px solid var(--line);box-shadow:none;width:100%;font-weight:600;text-shadow:none}
+.cell button:hover{transform:none;border-color:var(--wood)}
+.cell button.filled{background:var(--pri);color:#fff;border-color:var(--pri2);box-shadow:0 2px 0 var(--pri2)}
+.hint{background:#fbf0b8;border:2px dashed var(--accent);padding:12px 16px;border-radius:8px;margin:10px 0;font-size:14px}
+.hint.q{background:#d9ecee;border-color:#3f7f86}
+.fb{padding:12px 16px;border-radius:8px;margin:12px 0;font-weight:600;border:2px solid transparent;animation:fade .3s}
+.fb.ok{background:var(--okbg);color:#24593a;border-color:var(--ok)}.fb.bad{background:var(--badbg);color:#8a2c23;border-color:var(--bad)}.fb.info{background:#d9ecee;color:#245a60;border-color:#3f7f86}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--parch2);color:var(--wood2);box-shadow:0 3px 0 #8a6a43;border-color:#8a6a43;text-shadow:none}.tabs button.a{background:linear-gradient(180deg,#8a6038,#6b4a2b);color:#fbeed0;border-color:#3b2a14;box-shadow:0 3px 0 #3b2a14}
+table.pl{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;background:#fbf3dc}
+.pl th,.pl td{border:1px solid var(--line);padding:8px 12px;text-align:left}.pl th{background:var(--wood);color:#fbeed0}
+.big{font-size:22px;font-weight:700;margin:12px 0}
+.sortbtns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.sortbtns button{padding:22px;font-size:17px}
+.center{text-align:center}
+.result{text-align:center;padding:36px 24px}
+.result .st{font-size:48px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cert{text-align:center}
+.reasonbox{margin-top:12px}
+a{color:#fdf3d6}
+#mwid{position:fixed;left:14px;bottom:14px;z-index:20;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.mav{pointer-events:auto;cursor:pointer;width:62px;height:62px;border-radius:50%;background:#fbf3dc;border:3px solid #3b2a14;box-shadow:0 4px 0 #3b2a14;display:grid;place-items:center;font-size:36px;animation:bob 2.4s ease-in-out infinite}
+.mbub{background:#fffaea;border:2px solid #3b2a14;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;max-width:230px;opacity:0;transform:translateY(8px) scale(.9);transition:.25s;margin-bottom:12px}
+.mbub.show{opacity:1;transform:none}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.mbig{animation:bob 2.4s ease-in-out infinite;display:inline-block}
+.mtok{animation:bobs 1.8s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+@keyframes bobs{50%{transform:translateY(-6px)}}
+.arenah{color:#fdf3d6;margin:26px 0 4px}main>.muted,.arenah+.muted{color:#d9eee8}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mcard{min-height:84px;padding:8px;font-size:14px;background:linear-gradient(180deg,#8a6038,#6b4a2b);color:#fbeed0;font-size:22px}
+.mcard.up{background:#fbf3dc;color:var(--ink);font-size:13px;text-shadow:none}
+.mcard.done{background:var(--okbg);color:#24593a;font-size:13px;text-shadow:none;border-color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.uslot{padding-left:22px;margin:8px 0 14px}.uslot li{background:var(--okbg);border:2px solid var(--ok);border-radius:8px;padding:6px 12px;margin:6px 0;font-weight:600}
+@media(max-width:560px){.mgrid{grid-template-columns:repeat(3,1fr)}.mav{width:50px;height:50px;font-size:28px}.mbub{max-width:170px;font-size:13px}}
+
+.mapwrap{margin-bottom:8px}
+.mapwrap svg{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 12px 30px rgba(60,40,20,.3)}
+.rl{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:15px;letter-spacing:3px;fill:#4a3a22;opacity:.85}
+.sea{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:17px;fill:#3d6f6c;letter-spacing:2px}
+.ttl{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:17px;letter-spacing:3px;fill:#f3e6c4}
+.nl{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:14px;fill:#3b2a14}
+.node{cursor:pointer;outline:none}
+.node>circle:nth-of-type(1),.node>g{transition:.2s}
+.node:hover,.node:focus{transform-box:fill-box}
+.node:hover circle[r="30"],.node:focus circle[r="30"]{stroke:#0f6b63;stroke-width:5}
+.pulse{fill:none;stroke:#0f6b63;stroke-width:3;animation:pul 1.6s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pul{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.map.list{display:none}.listh{display:none}
+@media(max-width:700px){.mapwrap{display:none}.map.list{display:grid}.listh{display:block!important;color:#fdf3d6!important}}
+@media(max-width:560px){.sortbtns{grid-template-columns:1fr}h1{font-size:28px}.card{padding:18px}}
+</style>
+
+
+</head>
+<body>
+<header>
+  <span class="brand" onclick="goHome()">🧭 Misi Kartu Utang Piutang</span>
+  <span class="sp"></span>
+  <button class="pill" id="bSfx" onclick="toggleSfx()" title="Efek suara"></button><button class="pill" id="bMus" onclick="toggleMus()" title="Musik latar"></button>
+  <button class="pill" id="bMas" onclick="renderPicker(false)" title="Ganti maskot"></button><span class="pill" id="hName"></span>
+  <span class="pill" id="hXp"></span>
+  <span class="pill" id="hRank"></span>
+</header>
+<main id="app"></main>
+
+<script>
+/* ================= UTIL & STATE ================= */
+const fmt=n=>Number(n).toLocaleString('id-ID');
+const num=s=>{const d=String(s||'').replace(/[^\d]/g,'');return d===''?null:Number(d)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='kupi_game_v1';
+function fresh(){return{name:'',stars:{},mascot:null}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================= SOUND ================= */
+let AC=null,SND={sfx:true,mus:false};
+try{const o=JSON.parse(localStorage.getItem('kupi_snd'));if(o)SND=o}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,type,v,dest){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;
+ const t0=c.currentTime+t;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v||0.15,t0+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+ o.connect(g);g.connect(dest||c.destination);o.start(t0);o.stop(t0+d+0.05)}
+const N={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,G5:784,C6:1046.5};
+const sfx={
+ click(){if(!SND.sfx)return;tone(700,0,.05,'triangle',.06)},
+ ok(){react('ok');if(!SND.sfx)return;tone(N.E5,0,.14,'sine',.18);tone(N.A4*1.5,.1,.28,'sine',.18)},
+ bad(){react('bad');if(!SND.sfx)return;tone(220,0,.16,'sawtooth',.07);tone(165,.13,.28,'sawtooth',.07)},
+ win(){react('win');if(!SND.sfx)return;[N.C5,N.E5,N.G5,N.C6].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));tone(N.G5,.55,.7,'sine',.14);tone(N.C6,.55,.7,'sine',.12)},
+ lose(){react('lose');if(!SND.sfx)return;[N.G4,N.E4,N.D4,N.C4*.75].forEach((f,i)=>tone(f,i*.2,.4,'triangle',.16))}
+};
+let musTimer=null,musStep=0;
+const MUS=[[N.C4,N.E4,N.G4,N.E4],[N.A4/2*1.0,N.C4,N.E4,N.C4],[N.F4,N.A4,N.C5,N.A4],[N.G4,N.B4,N.D5,N.B4]];
+function musTick(){if(!SND.mus){return}const ch=MUS[Math.floor(musStep/4)%4];tone(ch[musStep%4],0,.5,'sine',.05);if(musStep%4===0)tone(ch[0]/2,0,1.8,'triangle',.04);musStep++}
+function applyMus(){clearInterval(musTimer);if(SND.mus){ac();musTimer=setInterval(musTick,420)}}
+function snd(){try{localStorage.setItem('kupi_snd',JSON.stringify(SND))}catch(e){};document.getElementById('bSfx').textContent=SND.sfx?'🔊 Suara':'🔇 Suara';document.getElementById('bMus').textContent=SND.mus?'🎵 Musik':'🎵 Mati'}
+function toggleSfx(){SND.sfx=!SND.sfx;snd();if(SND.sfx)sfx.ok()}
+function toggleMus(){SND.mus=!SND.mus;snd();applyMus()}
+document.addEventListener('click',e=>{if(e.target.closest('button:not(.pill),.mis'))sfx.click()},true);
+
+const $app=document.getElementById('app');
+const XPSTAR=30;
+function totalXP(){return Object.values(S.stars).reduce((a,b)=>a+b*XPSTAR,0)}
+function rank(xp){
+  if(xp>=750)return'👑 Master AKL';
+  if(xp>=550)return'🏅 Supervisor Keuangan';
+  if(xp>=350)return'📊 Staf Senior';
+  if(xp>=150)return'📒 Staf Utang-Piutang';
+  return'🌱 Magang Akuntansi';
+}
+function header(){
+  snd();mascotWidget();{const b=document.getElementById('bMas');b.style.display=S.name?'':'none';if(S.name)b.textContent=mas().e+' '+mas().n}
+  document.getElementById('hName').textContent=S.name?'👤 '+S.name:'';
+  const xp=totalXP();
+  document.getElementById('hXp').textContent='⭐ '+xp+' XP';
+  document.getElementById('hRank').textContent=rank(xp);
+}
+function starsHTML(n){return `<span class="stars">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('')}</span>`}
+
+/* ================= DATA ================= */
+const T={
+  beli:{kind:'utang',side:'D',label:'Pembelian kredit',eff:'menambah'},
+  retur_beli:{kind:'utang',label:'Retur pembelian',eff:'mengurangi'},
+  bayar:{kind:'utang',label:'Pembayaran utang',eff:'mengurangi'},
+  jual:{kind:'piutang',label:'Penjualan kredit',eff:'menambah'},
+  retur_jual:{kind:'piutang',label:'Retur penjualan',eff:'mengurangi'},
+  lunas:{kind:'piutang',label:'Penerimaan pelunasan piutang',eff:'mengurangi'}
+};
+T.beli.side='K';T.retur_beli.side='D';T.bayar.side='D';
+T.jual.side='D';T.retur_jual.side='K';T.lunas.side='K';
+const sideName=s=>s==='D'?'Debit':'Kredit';
+function why(t){const x=T[t];return `${x.label} → ${x.eff} ${x.kind}. ${x.kind==='utang'?'Utang':'Piutang'} ${x.eff==='menambah'?'bertambah':'berkurang'} di sisi ${sideName(x.side)}.`}
+
+const quizQ=[
+ {q:'Perusahaan membeli barang dagang secara kredit dari CV Sinar Abadi. CV Sinar Abadi berstatus sebagai ....',o:['Kreditur, karena memiliki hak tagih kepada perusahaan','Debitur, karena memiliki hak tagih kepada perusahaan','Debitur, karena wajib membayar kepada perusahaan','Kreditur, karena wajib membayar kepada perusahaan'],a:0,e:'Pemasok yang memberi barang secara kredit adalah kreditur: pihak yang berhak menagih pembayaran.'},
+ {q:'Fungsi utama kartu utang adalah ....',o:['Mencatat seluruh penerimaan dan pengeluaran kas harian','Merinci mutasi dan saldo utang kepada tiap kreditur serta menjadi dasar pencocokan dengan akun Utang Dagang','Merinci mutasi dan saldo piutang pada tiap pelanggan','Merinci harga pokok setiap barang dagang'],a:1,e:'Kartu utang adalah buku besar pembantu untuk utang per kreditur, dicocokkan dengan akun kontrol Utang Dagang.'},
+ {q:'Dokumen sumber untuk mencatat pembayaran sebagian utang kepada pemasok adalah ....',o:['Faktur penjualan','Bukti kas masuk','Bukti kas keluar','Daftar harga barang'],a:2,e:'Uang keluar untuk membayar utang dibuktikan dengan Bukti Kas Keluar (BKK).'},
+ {q:'Pelanggan melunasi sebagian piutangnya. Dokumen sumber yang dipakai adalah ....',o:['Bukti kas masuk','Faktur pembelian','Nota debit','Bukti kas keluar'],a:0,e:'Uang masuk dari pelanggan dibuktikan dengan Bukti Kas Masuk (BKM).'},
+ {q:'Dokumen yang menjadi dasar pencatatan penjualan barang dagang secara kredit adalah ....',o:['Faktur pembelian','Faktur penjualan','Bukti kas keluar','Nota debit'],a:1,e:'Penjualan kredit dicatat berdasarkan Faktur Penjualan.'},
+ {q:'Pada akhir bulan, jumlah seluruh saldo kartu piutang harus sama dengan saldo akun ... pada buku besar.',o:['Utang Dagang','Persediaan Barang Dagang','Kas','Piutang Dagang'],a:3,e:'Piutang Dagang adalah akun kontrol bagi kartu piutang. Pencocokan ini disebut rekonsiliasi.'},
+ {q:'Debitur adalah pihak yang ....',o:['Memberi pinjaman kepada perusahaan','Wajib membayar kepada perusahaan karena membeli secara kredit','Menerbitkan faktur pembelian untuk perusahaan','Menyimpan uang perusahaan'],a:1,e:'Debitur = pihak yang punya kewajiban membayar kepada perusahaan (pelanggan yang membeli kredit).'},
+ {q:'Mengapa setiap pencatatan kartu harus berdasarkan dokumen sumber?',o:['Supaya tulisan lebih rapi','Supaya catatan dapat dipertanggungjawabkan dan nominalnya akurat','Supaya tidak perlu menghitung saldo','Supaya kartu tidak perlu dicocokkan dengan buku besar'],a:1,e:'Dokumen sumber adalah bukti transaksi, sehingga informasi keuangan dapat dipertanggungjawabkan.'}
+];
+
+const sortItems=[
+ {t:'Membeli barang dagang secara kredit dari CV Sumber Makmur (Faktur Pembelian).',a:'utang',e:'Pembelian kredit menimbulkan kewajiban membayar → Kartu Utang.'},
+ {t:'Menjual barang dagang secara kredit kepada Toko Sejahtera (Faktur Penjualan).',a:'piutang',e:'Penjualan kredit menimbulkan hak tagih → Kartu Piutang.'},
+ {t:'Membayar sebagian utang kepada pemasok (Bukti Kas Keluar).',a:'utang',e:'Pembayaran mengurangi kewajiban → Kartu Utang.'},
+ {t:'Menerima pelunasan dari pelanggan (Bukti Kas Masuk).',a:'piutang',e:'Pelunasan mengurangi hak tagih → Kartu Piutang.'},
+ {t:'Mengembalikan sebagian barang kepada pemasok (Nota Debit).',a:'utang',e:'Retur pembelian mengurangi utang → Kartu Utang.'},
+ {t:'Pelanggan mengembalikan sebagian barang (Nota Kredit).',a:'piutang',e:'Retur penjualan mengurangi piutang → Kartu Piutang.'},
+ {t:'Menerbitkan Faktur Penjualan untuk Toko Harapan.',a:'piutang',e:'Faktur penjualan = dasar pencatatan Kartu Piutang.'},
+ {t:'Menerima Faktur Pembelian dari CV Mitra Abadi.',a:'utang',e:'Faktur pembelian = dasar pencatatan Kartu Utang.'}
+];
+
+const R=(date,doc,desc,type,amount,extra)=>Object.assign({date,doc,desc,type,amount},extra||{});
+
+const LEVELS=[
+ {id:'m0',icon:'📘',title:'Pusat Belajar',sub:'Baca ringkasan materi dulu',type:'learn'},
+ {id:'m1',icon:'🧠',title:'Kuis Konsep',sub:'Kreditur, debitur & dokumen sumber',type:'quiz',lv:'—'},
+ {id:'m2',icon:'🗂️',title:'Sortir Transaksi',sub:'Kartu utang atau kartu piutang?',type:'sort'},
+ {id:'m3',icon:'🤝',title:'Latihan Bersama',sub:'Bantuan TINGGI: langkah & petunjuk lengkap',type:'card',help:'high',
+  intro:'Kerjakan bersama guru. Baris pertama sudah diisi sebagai contoh. Ikuti petunjuk di setiap baris.',
+  cards:[{kind:'piutang',party:'Toko Sejahtera',story:'UD Maju Jaya, transaksi dengan pelanggan Toko Sejahtera, Januari 2027.',opening:0,
+   rows:[R('2 Jan','FJ-001','Menjual barang dagang secara kredit Rp6.000.000','jual',6000000,{example:true}),
+         R('6 Jan','NK-001','Toko Sejahtera mengembalikan sebagian barang Rp400.000','retur_jual',400000),
+         R('15 Jan','BKM-001','Menerima pelunasan sebagian piutang Rp3.000.000','lunas',3000000)]}]},
+ {id:'m4',icon:'🧩',title:'Latihan Petunjuk Umum',sub:'Bantuan SEDANG: petunjuk umum saja',type:'card',help:'mid',
+  intro:'Sekarang kamu menentukan sendiri posisi debit/kredit. Petunjuk umum tersedia lewat tombol di atas kartu.',
+  cards:[{kind:'utang',party:'CV Sumber Makmur',story:'UD Maju Jaya membeli barang dagang dari pemasok CV Sumber Makmur, Januari 2027.',opening:0,
+   rows:[R('3 Jan','FB-011','Membeli barang dagang secara kredit Rp8.000.000','beli',8000000),
+         R('9 Jan','ND-004','Mengembalikan sebagian barang kepada pemasok Rp1.000.000','retur_beli',1000000),
+         R('18 Jan','BKK-007','Membayar sebagian utang Rp4.000.000','bayar',4000000),
+         R('25 Jan','FB-014','Membeli barang dagang secara kredit Rp2.500.000','beli',2500000)]}]},
+ {id:'m5',icon:'🔍',title:'Latihan Pertanyaan Pengarah',sub:'Bantuan RENDAH: hanya pertanyaan pemandu',type:'card',help:'low',
+  intro:'Tidak ada petunjuk langsung. Jawab pertanyaan pengarah di kepalamu untuk setiap baris.',
+  cards:[{kind:'piutang',party:'Toko Barokah',story:'UD Maju Jaya mencatat transaksi dengan pelanggan Toko Barokah, Januari 2027.',opening:0,
+   rows:[R('4 Jan','FJ-021','Penjualan barang dagang secara kredit Rp7.500.000','jual',7500000),
+         R('10 Jan','BKM-015','Menerima pembayaran piutang Rp2.500.000','lunas',2500000),
+         R('14 Jan','NK-006','Pengembalian barang oleh pelanggan Rp500.000','retur_jual',500000),
+         R('22 Jan','FJ-025','Penjualan barang dagang secara kredit Rp3.000.000','jual',3000000)]}]},
+ {id:'m6',icon:'🏆',title:'Tantangan Mandiri',sub:'Tanpa bantuan: dua kartu sekaligus',type:'card',help:'none',
+  intro:'Kerjakan sendiri tanpa bantuan. Kamu punya beberapa kali kesempatan mengecek jawaban.',
+  cards:[
+   {kind:'piutang',party:'Toko Harapan',story:'Soal A. Toko Harapan (pelanggan UD Maju Jaya), Januari 2027.',opening:0,
+    rows:[R('5 Jan','FJ-031','Penjualan barang dagang secara kredit Rp9.000.000','jual',9000000),
+          R('12 Jan','BKM-020','Menerima pelunasan sebagian piutang Rp4.000.000','lunas',4000000),
+          R('20 Jan','NK-009','Pengembalian barang oleh pelanggan Rp600.000','retur_jual',600000)]},
+   {kind:'utang',party:'CV Mitra Abadi',story:'Soal B. CV Mitra Abadi (pemasok UD Maju Jaya), Januari 2027.',opening:0,
+    rows:[R('7 Jan','FB-040','Pembelian barang dagang secara kredit Rp5.000.000','beli',5000000),
+          R('16 Jan','ND-010','Pengembalian barang kepada pemasok Rp750.000','retur_beli',750000),
+          R('28 Jan','BKK-030','Pembayaran sebagian utang Rp2.000.000','bayar',2000000)]}]},
+ {id:'m7',icon:'🕵️',title:'Detektif Kesalahan',sub:'Temukan baris yang salah & perbaiki',type:'detective'},
+ {id:'m8',icon:'⚖️',title:'Boss: Rekonsiliasi',sub:'Cocokkan kartu dengan akun kontrol',type:'recon'}
+];
+
+const DETECT=[
+ {party:'Toko Bintang',kind:'piutang',opening:0,story:'Kartu piutang Toko Bintang dicatat seorang staf. Temukan baris tempat kesalahan PERTAMA terjadi.',
+  rows:[{date:'3 Jan',desc:'Penjualan kredit, FJ-040',D:4000000,K:null,s:4000000},
+        {date:'10 Jan',desc:'Retur penjualan, NK-012',D:300000,K:null,s:4300000},
+        {date:'17 Jan',desc:'Pelunasan piutang, BKM-030',D:null,K:1500000,s:2800000}],
+  wrong:1,reasons:['Retur penjualan mengurangi piutang, jadi seharusnya dicatat di sisi Kredit, bukan Debit.','Retur penjualan memang dicatat di Debit, tetapi nominalnya salah.','Tanggal retur penjualan seharusnya sebelum penjualan kredit.','Pelunasan piutang seharusnya di sisi Debit.'],ra:0,end:2200000,
+  fix:'Seharusnya: 3.000.000 hanya... (saldo: 4.000.000 − 300.000 − 1.500.000)'},
+ {party:'CV Mitra Tani',kind:'utang',opening:3000000,story:'Kartu utang CV Mitra Tani dicatat seorang staf. Saldo awal Rp3.000.000. Temukan baris yang salah.',
+  rows:[{date:'6 Nov',desc:'Pembelian kredit, FB-205',D:null,K:5000000,s:8000000},
+        {date:'10 Nov',desc:'Retur pembelian, ND-02',D:700000,K:null,s:7300000},
+        {date:'18 Nov',desc:'Pembayaran utang, BKK-11',D:null,K:2000000,s:9300000}],
+  wrong:2,reasons:['Pembayaran utang mengurangi utang, jadi seharusnya dicatat di sisi Debit, bukan Kredit.','Pembayaran utang memang di Kredit, tetapi saldonya salah hitung.','Retur pembelian seharusnya di sisi Kredit.','Pembelian kredit seharusnya di sisi Debit.'],ra:0,end:5300000}
+];
+
+const RECON=[
+ {title:'Kasus 1',cards:[['Toko Rezeki',6000000],['Toko Cahaya',6000000]],ctrl:'Piutang Dagang',ctrlv:12000000,total:12000000,ok:true,
+  expl:'Total saldo kartu = Rp12.000.000, sama dengan akun Piutang Dagang → COCOK.'},
+ {title:'Kasus 2',cards:[['Toko A',4400000],['Toko B',3100000],['Toko C',2000000]],ctrl:'Piutang Dagang',ctrlv:9900000,total:9500000,ok:false,
+  expl:'Total saldo kartu = Rp9.500.000, sedangkan akun Piutang Dagang Rp9.900.000 → TIDAK COCOK (selisih Rp400.000). Perlu ditelusuri kesalahan pencatatan.'}
+];
+
+/* ================= ADVENTURE MAP ================= */
+const MP=[[110,470],[230,400],[210,290],[340,235],[450,335],[560,255],[680,150],[730,300],[760,450]];
+const MSHORT=['Pusat Belajar','Kuis Konsep','Sortir Transaksi','Latihan Bersama','Petunjuk Umum','Pertanyaan Pengarah','Tantangan Mandiri','Detektif Kesalahan','Boss Rekonsiliasi'];
+function rng(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function blob(cx,cy,rx,ry,seed,n=14){
+  const r=rng(seed),p=[];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=.78+r()*.4;p.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}
+  let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=`C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  return d+'Z'}
+function trailPath(){
+  let d=`M${MP[0][0]},${MP[0][1]}`;
+  for(let i=1;i<MP.length;i++){const a=MP[i-1],b=MP[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,off=(i%2?-1:1)*28;
+    d+=`Q${mx+off*.4},${my+off} ${b[0]},${b[1]}`}
+  return d}
+function mapSVG(){
+  const regs=[
+   ['#9fc183',190,385,175,135,11],['#e6d39b',450,290,200,115,23],['#d4dde0',690,165,120,85,37],
+   ['#a9bd86',735,305,95,75,41],['#dba979',765,455,115,80,53]];
+  let s=`<div class="mapwrap"><svg viewBox="0 0 900 620" role="img" aria-label="Peta misi" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .18  0 0 0 .5 0"/></filter>
+  <filter id="shadow"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3b2a14" flood-opacity=".35"/></filter></defs>
+  <rect width="900" height="620" rx="10" fill="#5a3f26"/><rect x="12" y="12" width="876" height="596" fill="#8a6a43"/>
+  <rect x="20" y="20" width="860" height="580" fill="#a9cdc9"/>`;
+  // waves
+  for(let i=0;i<26;i++){const r=rng(i+7),x=40+r()*800,y=50+r()*520;s+=`<path d="M${x},${y} q8,-7 16,0 t16,0" fill="none" stroke="#7fb0ad" stroke-width="1.6" opacity=".7"/>`}
+  regs.forEach(g=>{s+=`<path d="${blob(g[1],g[2],g[3],g[4],g[5])}" fill="${g[0]}" stroke="#6b5a3e" stroke-width="2.2" filter="url(#shadow)"/>`});
+  // texture inside land
+  // decorations
+  const r2=rng(99);
+  [[590,118],[565,150],[765,125],[780,160]].forEach(([x,y])=>{s+=`<path d="M${x},${y} l12,-20 l12,20z" fill="#8e8272" stroke="#5f554a" stroke-width="1"/><path d="M${x+8},${y-13} l4,-7 l4,7z" fill="#fff"/>`});
+  for(let i=0;i<22;i++){const x=95+r2()*210,y=300+r2()*170;s+=`<circle cx="${x}" cy="${y}" r="${4+r2()*3}" fill="#4f7a3c" opacity=".75"/>`}
+  for(let i=0;i<14;i++){const x=690+r2()*90,y=265+r2()*80;s+=`<circle cx="${x}" cy="${y}" r="${4+r2()*3}" fill="#476a39" opacity=".75"/>`}
+  [[430,245],[480,255],[400,390],[500,395]].forEach(([x,y])=>{s+=`<path d="M${x},${y} q10,-12 20,0" fill="none" stroke="#a98f4f" stroke-width="2"/>`});
+  [[730,500],[790,520],[690,470]].forEach(([x,y])=>{s+=`<rect x="${x}" y="${y}" width="14" height="18" fill="#a9754a" stroke="#6b4a2b"/><path d="M${x-2},${y} l9,-10 l9,10z" fill="#8c3d2e"/>`});
+  // trail
+  s+=`<path d="${trailPath()}" fill="none" stroke="#6b3f1d" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" opacity=".85"/>`;
+  // region labels
+  const lab=(t,x,y,rot)=>`<text x="${x}" y="${y}" text-anchor="middle" transform="rotate(${rot} ${x} ${y})" class="rl">${t}</text>`;
+  s+=lab('LEMBAH KONSEP',118,425,-8)+lab('DATARAN LATIHAN',450,172,-3)+lab('PUNCAK MANDIRI',685,92,0)+`<text x="868" y="252" text-anchor="end" class="rl">HUTAN KESALAHAN</text>`+lab('BENTENG REKONSILIASI',740,575,0);
+  s+=`<text x="470" y="545" text-anchor="middle" class="sea">Laut Pengetahuan</text><text x="85" y="150" class="sea" text-anchor="middle">Samudra Debit</text><text x="60" y="140" opacity="0"/>`;
+  s+=`<text x="60" y="215" font-size="26">⛵</text><text x="835" y="590" font-size="24">⛵</text><text x="420" y="58" font-size="20" opacity=".0">⛵</text>`;
+  // compass
+  s+=`<g transform="translate(78,84)"><circle r="34" fill="#f3e6c4" stroke="#5a3f26" stroke-width="2.5" opacity=".95"/><path d="M0,-30 L6,0 L0,30 L-6,0Z" fill="#5a3f26"/><path d="M-30,0 L0,-6 L30,0 L0,6Z" fill="#a9754a"/><text y="-36" text-anchor="middle" font-size="13" font-weight="700" fill="#3b2a14" font-family="Fraunces,Georgia,serif">U</text></g>`;
+  // title ribbon
+  s+=`<g><rect x="260" y="26" width="380" height="36" rx="4" fill="#5a3f26"/><text x="450" y="50" text-anchor="middle" class="ttl">PETA PETUALANGAN AKUNTANSI</text></g>`;
+  // nodes
+  const nextIdx=LEVELS.findIndex(l=>!S.stars[l.id]);
+  LEVELS.forEach((l,i)=>{
+    const [x,y]=MP[i],st=S.stars[l.id]||0,done=st>0;
+    const help={high:'Bantuan tinggi',mid:'Bantuan sedang',low:'Bantuan rendah',none:'Mandiri'}[l.help]||'';
+    s+=`<g class="node" tabindex="0" role="button" aria-label="Misi ${i}: ${l.title}" onclick="openLevel('${l.id}')" onkeydown="if(event.key==='Enter')openLevel('${l.id}')" transform="translate(${x},${y})">
+      ${i===nextIdx?'<circle r="38" class="pulse"/>':''}
+      <circle r="30" fill="${done?'#e4f5ed':'#fbf3dc'}" stroke="${done?'#1f8f68':'#5a3f26'}" stroke-width="3.5" filter="url(#shadow)"/>
+      <text y="9" text-anchor="middle" font-size="27">${l.icon}</text>
+      <circle cx="-24" cy="-24" r="11" fill="#5a3f26"/><text x="-24" y="-19.5" text-anchor="middle" font-size="13" font-weight="700" fill="#f3e6c4">${i}</text>
+      ${done?'<circle cx="24" cy="-24" r="10" fill="#1f8f68"/><text x="24" y="-19" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✓</text>':''}
+      <g transform="translate(0,36)"><rect x="-76" y="0" width="152" height="${help?46:34}" rx="6" fill="#f7edd0" stroke="#5a3f26" stroke-width="1.8"/>
+      <text y="16" text-anchor="middle" class="nl">${MSHORT[i]}</text>
+      <text y="31" text-anchor="middle" font-size="14" letter-spacing="2"><tspan fill="${st>=1?'#c8791f':'#cdbf9e'}">★</tspan><tspan fill="${st>=2?'#c8791f':'#cdbf9e'}">★</tspan><tspan fill="${st>=3?'#c8791f':'#cdbf9e'}">★</tspan></text>
+      ${help?`<text y="43" text-anchor="middle" class="hl" style="display:none"></text>`:''}</g></g>`;
+  });
+  {const ti=nextIdx>=0?nextIdx:LEVELS.length-1,[tx,ty]=MP[ti];s+=`<text class="mtok" x="${tx+34}" y="${ty-26}" font-size="34" pointer-events="none">${mas().e}</text>`}
+  return s+`</svg><div class="muted center" style="margin-top:8px">Klik lokasi untuk memulai misi. Lingkaran berdenyut menandai misi berikutnya.</div></div>`}
+
+/* ================= MASCOT ================= */
+const MASCOTS=[
+ {e:'🦉',n:'Hoki',t:'Hantu Bijak',l:'Teliti itu kunci akuntan!'},
+ {e:'🦊',n:'Rubi',t:'Rubah Lincah',l:'Cepat dan tepat, ayo!'},
+ {e:'🐱',n:'Mimi',t:'Kucing Penjelajah',l:'Yuk jelajahi peta bersama!'},
+ {e:'🦌',n:'Kancil',t:'Kancil Cerdik',l:'Cerdik tapi tetap jujur ya.'},
+ {e:'🐻',n:'Bobo',t:'Beruang Tekun',l:'Pelan-pelan, yang penting paham.'},
+ {e:'🐲',n:'Draco',t:'Naga Kecil',l:'Tantangan? Aku siap!'}];
+const MSG={ok:['Tepat sekali!','Mantap, teruskan!','Kamu teliti banget!','Benar! Debit-kredit aman.'],
+ bad:['Tenang, coba lagi pelan-pelan.','Hampir! Cek lagi sisinya.','Ingat: menambah atau mengurangi?','Baca dokumen sumbernya lagi ya.'],
+ win:['Hebat! Misi selesai!','Kamu makin jago!','Luar biasa, lanjut petualangan!'],
+ lose:['Tidak apa-apa, ulangi yuk!','Belajar dari kesalahan, coba lagi!','Aku temani sampai bisa!']};
+const mas=()=>MASCOTS[(S.mascot|0)%MASCOTS.length];
+let sayT=null,lastReact=0;
+function say(txt,ms){
+  if(!S.name)return;const b=document.getElementById('mbub');if(!b)return;
+  b.textContent=txt;b.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>b.classList.remove('show'),ms||3400)}
+function react(k){
+  const now=Date.now();if(k==='ok'||k==='bad'){if(now-lastReact<1500||Math.random()<.4)return}
+  lastReact=now;const a=MSG[k];say(a[Math.floor(Math.random()*a.length)])}
+function mascotWidget(){
+  let w=document.getElementById('mwid');
+  if(!S.name){if(w)w.remove();return}
+  if(!w){w=document.createElement('div');w.id='mwid';w.innerHTML='<div id="mbub" class="mbub"></div><div class="mav" id="mav" onclick="say(mas().l)"></div>';document.body.appendChild(w)}
+  document.getElementById('mav').textContent=mas().e}
+function renderPicker(first){
+  header();
+  $app.innerHTML=`<div class="hero"><div class="crest">🎒</div><h1>${first?'Pilih teman petualanganmu':'Ganti maskot'}</h1>
+  <p>Maskot akan menemanimu di peta, memberi semangat, dan berjalan menuju misi berikutnya.</p></div>
+  <div class="map">${MASCOTS.map((m,i)=>`<div class="mis" onclick="pickMascot(${i},${first?1:0})"><div class="ic" style="font-size:34px">${m.e}</div><div><b>${m.n}</b><span class="muted">${m.t}</span><br><span class="muted">“${m.l}”</span></div></div>`).join('')}</div>`}
+function pickMascot(i,first){S.mascot=i;save();mascotWidget();renderHome();setTimeout(()=>say(mas().n+': '+(first?'Halo '+S.name+'! Aku siap menemanimu.':'Yeay, kita satu tim!')),300)}
+
+/* ================= BONUS ARENA ================= */
+const BONUS=[
+ {id:'b1',icon:'⚡',title:'Kilat Debit-Kredit',sub:'40 detik: tentukan sisi pencatatan secepat mungkin',type:'kilat'},
+ {id:'b2',icon:'🃏',title:'Memori Dokumen',sub:'Pasangkan dokumen sumber dengan fungsinya',type:'memori'},
+ {id:'b3',icon:'🧱',title:'Susun 8 Langkah',sub:'Urutkan prosedur pencatatan dengan benar',type:'urut'},
+ {id:'b4',icon:'🧮',title:'Saldo Cepat',sub:'Hitung saldo akhir kartu, soal selalu acak',type:'saldo'}];
+let KT=null;
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const bonusBack=`<div class="row" style="margin-top:14px"><button class="sec" onclick="goHome()">← Peta</button></div>`;
+
+/* --- Kilat --- */
+let K;
+function startKilat(){K={t:40,score:0,wrong:0,q:null};nextKilat();
+  clearInterval(KT);KT=setInterval(()=>{K.t--;const e=document.getElementById('ktime');if(e){e.textContent=K.t;document.getElementById('kbar').style.width=K.t/40*100+'%'}if(K.t<=0){clearInterval(KT);endKilat()}},1000)}
+function nextKilat(){
+  const keys=Object.keys(T),k=rand(keys),x=T[k];K.q={k,x};
+  $app.innerHTML=`<div class="card center"><h2>⚡ Kilat Debit-Kredit</h2>
+  <div class="row" style="justify-content:space-between"><b>Skor: <span id="ks">${K.score}</span></b><b>⏱ <span id="ktime">${K.t}</span> detik</b></div>
+  <div class="bar"><i id="kbar" style="width:${K.t/40*100}%"></i></div>
+  <p class="muted">Pada kartu ${x.kind==='utang'?'UTANG':'PIUTANG'}, transaksi ini dicatat di sisi...</p>
+  <div class="big">${x.kind==='utang'?'📕':'📗'} ${x.label}</div>
+  <div class="sortbtns"><button onclick="ansKilat('D')">DEBIT</button><button onclick="ansKilat('K')">KREDIT</button></div><div id="fb"></div></div>`}
+function ansKilat(s){
+  if(K.t<=0)return;
+  if(s===K.q.x.side){K.score++;sfx.ok()}else{K.wrong++;sfx.bad();K.t=Math.max(1,K.t-2)}
+  nextKilat()}
+function endKilat(){const st=K.score>=14?3:K.score>=8?2:1;finish(st,`<p class="big">Skor akhir: ${K.score}</p><p class="muted">Salah: ${K.wrong} (tiap salah memotong 2 detik). Target ★3 = 14 jawaban benar.</p>`)}
+
+/* --- Memori --- */
+let MM;
+const MPAIRS=[['Faktur Pembelian','Dasar kartu utang bertambah'],['Faktur Penjualan','Dasar kartu piutang bertambah'],['Bukti Kas Keluar','Pembayaran utang'],['Bukti Kas Masuk','Pelunasan piutang'],['Nota Debit','Retur pembelian'],['Nota Kredit','Retur penjualan']];
+function startMemori(){
+  const cards=[];MPAIRS.forEach((p,i)=>{cards.push({p:i,t:p[0]});cards.push({p:i,t:p[1]})});
+  MM={cards:shuffle(cards).map(c=>Object.assign(c,{up:false,done:false})),open:[],moves:0,lock:false,found:0};drawMem()}
+function drawMem(){
+  $app.innerHTML=`<div class="card"><h2>🃏 Memori Dokumen</h2><p class="muted">Buka dua kartu: pasangkan <b>nama dokumen</b> dengan <b>fungsinya</b>. Langkah: <b>${MM.moves}</b> · Pasangan: <b>${MM.found}/${MPAIRS.length}</b></p>
+  <div class="mgrid">${MM.cards.map((c,i)=>`<button class="mcard ${c.done?'done':c.up?'up':''}" onclick="flip(${i})">${c.up||c.done?c.t:'?'}</button>`).join('')}</div>${bonusBack}</div>`}
+function flip(i){
+  const c=MM.cards[i];if(MM.lock||c.up||c.done)return;c.up=true;MM.open.push(i);drawMem();
+  if(MM.open.length===2){
+    MM.moves++;MM.lock=true;const[a,b]=MM.open.map(j=>MM.cards[j]);
+    setTimeout(()=>{
+      if(a.p===b.p){a.done=b.done=true;MM.found++;sfx.ok()}else{a.up=b.up=false;sfx.bad()}
+      MM.open=[];MM.lock=false;drawMem();
+      if(MM.found===MPAIRS.length)setTimeout(()=>finish(MM.moves<=10?3:MM.moves<=16?2:1,`<p class="muted">Selesai dalam ${MM.moves} langkah (★3 jika ≤ 10).</p>`),500)
+    },700)}}
+
+/* --- Susun langkah --- */
+const STEPS=['Kumpulkan dokumen sumber transaksi','Identifikasi jenis transaksi','Tentukan pihak terkait (kreditur/debitur)','Tentukan kartu yang dipakai (utang/piutang)','Tentukan posisi debit/kredit dan nominal','Catat pada kartu yang sesuai','Hitung saldo berjalan','Cocokkan total saldo dengan akun kontrol'];
+let US;
+function startUrut(){US={order:shuffle(STEPS.map((_,i)=>i)),got:[],err:0};drawUrut()}
+function drawUrut(){
+  $app.innerHTML=`<div class="card"><h2>🧱 Susun 8 Langkah Pencatatan</h2><p class="muted">Ketuk langkah sesuai urutan, dari langkah pertama. Kesalahan: <b>${US.err}</b></p>
+  <ol class="uslot">${US.got.map(i=>`<li class="ok">${STEPS[i]}</li>`).join('')}</ol>
+  <div>${US.order.filter(i=>!US.got.includes(i)).map(i=>`<button class="opt" onclick="tapUrut(${i})">${STEPS[i]}</button>`).join('')}</div>${bonusBack}</div>`}
+function tapUrut(i){
+  if(i===US.got.length){US.got.push(i);sfx.ok();drawUrut();if(US.got.length===STEPS.length)setTimeout(()=>finish(US.err<=1?3:US.err<=4?2:1,`<p class="muted">Kesalahan: ${US.err}</p>`),500)}
+  else{US.err++;sfx.bad();drawUrut()}}
+
+/* --- Saldo cepat --- */
+let SC;
+function genSaldo(){
+  const kind=rand(['utang','piutang']),keys=Object.keys(T).filter(k=>T[k].kind===kind);
+  let s=rand([0,500000,1000000,2000000,3000000]),open=s;const rows=[];
+  for(let i=0;i<3;i++){let k=rand(keys),a=rand([250000,500000,750000,1000000,1500000]);
+    if(T[k].eff==='mengurangi'&&a>s){k=keys.find(x=>T[x].eff==='menambah');}
+    s+=T[k].eff==='menambah'?a:-a;rows.push([k,a])}
+  const opts=new Set([s]);[500000,250000,1000000,750000].forEach(d=>{if(opts.size<4)opts.add(s+(Math.random()<.5?-d:d))});
+  return{kind,open,rows,ans:s,opts:shuffle([...opts].filter(v=>v>=0)).slice(0,4)}}
+function startSaldo(){SC={i:0,wrong:0,q:null};SC.q=genSaldo();if(!SC.q.opts.includes(SC.q.ans))SC.q.opts[0]=SC.q.ans;drawSaldo()}
+function drawSaldo(){
+  const q=SC.q;
+  $app.innerHTML=`<div class="card"><div class="muted">Soal ${SC.i+1} dari 5</div><div class="bar"><i style="width:${SC.i/5*100}%"></i></div>
+  <h2>🧮 Kartu ${q.kind==='utang'?'Utang':'Piutang'}</h2><p>Saldo awal: <b>Rp${fmt(q.open)}</b></p>
+  <table class="pl"><tr><th>Transaksi</th><th>Nominal</th></tr>${q.rows.map(r=>`<tr><td>${T[r[0]].label}</td><td>Rp${fmt(r[1])}</td></tr>`).join('')}</table>
+  <div class="big">Berapa saldo akhirnya?</div><div id="opts">${q.opts.map(v=>`<button class="opt" onclick="ansSaldo(${v},this)">Rp${fmt(v)}</button>`).join('')}</div><div id="fb"></div>${bonusBack}</div>`}
+function ansSaldo(v,btn){
+  if(SC.done)return;
+  if(v===SC.q.ans){btn.classList.add('right');sfx.ok();SC.done=true;
+    document.getElementById('fb').innerHTML=`<div class="fb ok">✔ Benar!</div><button onclick="nextSaldo()">${SC.i<4?'Soal berikutnya ▶':'Lihat hasil 🏁'}</button>`}
+  else{btn.classList.add('wrong');btn.disabled=true;if(!SC.tried){SC.wrong++;SC.tried=true}sfx.bad();document.getElementById('fb').innerHTML=`<div class="fb bad">✘ Hitung lagi: ${SC.q.kind==='utang'?'saldo = lama + kredit − debit':'saldo = lama + debit − kredit'}</div>`}}
+function nextSaldo(){SC.done=false;SC.tried=false;SC.i++;if(SC.i<5){SC.q=genSaldo();drawSaldo()}else finish(SC.wrong<=1?3:SC.wrong<=3?2:1,`<p class="muted">Soal yang sempat salah: ${SC.wrong}</p>`)}
+
+/* ================= NAV ================= */
+let cur=null;
+function goHome(){clearInterval(KT);cur=null;renderHome()}
+function start(){
+  const v=document.getElementById('nm').value.trim();
+  if(!v){alert('Isi namamu dulu ya!');return}
+  S.name=v;save();(S.mascot==null)?renderPicker(true):renderHome();
+}
+function renderHome(){
+  header();
+  if(!S.name){
+    $app.innerHTML=`<div class="hero"><div class="crest">🗺️</div><h1>Misi Kartu Utang Piutang</h1>
+    <p>Permainan belajar akuntansi kelas XI AKL. Selesaikan 9 misi: bantuan berkurang selangkah demi selangkah hingga kamu menguasai kartu utang dan piutang secara mandiri.</p>
+    <div style="max-width:320px;margin:20px auto 14px"><input type="text" id="nm" placeholder="Tulis namamu..." maxlength="30" onkeydown="if(event.key==='Enter')start()"></div>
+    <button onclick="start()">Mulai Petualangan ▶</button></div>`;return;
+  }
+  const xp=totalXP(),max=(LEVELS.length+BONUS.length)*3*XPSTAR,done=LEVELS.filter(l=>S.stars[l.id]).length;
+  let h=`<div class="hero"><div class="crest mbig">${mas().e}</div><h1>Halo, ${esc(S.name)}</h1><p class="muted" style="margin:0">${mas().n} si ${mas().t.split(" ").slice(1).join(" ")||mas().t} menemanimu hari ini.</p>
+   <p>Pilih misi. Disarankan berurutan, karena bantuan dikurangi bertahap (tinggi → sedang → rendah → mandiri). Kumpulkan ★ sebanyak mungkin!</p>
+   <div class="bar"><i style="width:${Math.min(100,xp/max*100)}%"></i></div>
+   <div class="muted">${xp} / ${max} XP · ${done} dari ${LEVELS.length} misi selesai · Pangkat: <b>${rank(xp)}</b></div></div>`;
+  h+=mapSVG()+'<h3 class="listh" style="color:#fff;margin:18px 0 10px">Daftar misi</h3><div class="map list">';
+  LEVELS.forEach((l,i)=>{
+    const t=l.help?`<span class="tag ${{high:'hi',mid:'mid',low:'lo',none:'no'}[l.help]}">${{high:'Bantuan tinggi',mid:'Bantuan sedang',low:'Bantuan rendah',none:'Mandiri'}[l.help]}</span>`:'';
+    h+=`<div class="mis ${S.stars[l.id]?'done':''}" style="animation-delay:${i*.05}s" onclick="openLevel('${l.id}')"><span class="num">${i}</span><div class="ic">${l.icon}</div><div><b>Misi ${i}: ${l.title}</b><span class="muted">${l.sub}</span><br>${t}${starsHTML(S.stars[l.id]||0)}</div></div>`;
+  });
+  h+='</div>';
+  h+=`<h3 class="arenah">🎪 Arena Mini-Game</h3><p class="muted" style="margin:0 0 12px">Permainan bonus untuk melatih ketelitian dan kecepatan. Soal bisa diulang sebanyak yang kamu mau.</p><div class="map">`;
+  BONUS.forEach((l,i)=>{h+=`<div class="mis ${S.stars[l.id]?'done':''}" onclick="openLevel('${l.id}')"><div class="ic">${l.icon}</div><div><b>${l.title}</b><span class="muted">${l.sub}</span><br>${starsHTML(S.stars[l.id]||0)}</div></div>`});
+  h+='</div>';
+  if(done===LEVELS.length){
+    h+=`<div class="card cert" style="margin-top:16px"><h2>🎓 Selamat! Semua Misi Selesai</h2><p><b>${esc(S.name)}</b> meraih <b>${xp} XP</b> dan pangkat<br><span class="big">${rank(xp)}</span></p><p class="muted">Tangkap layar halaman ini untuk ditunjukkan ke gurumu.</p></div>`;
+  }
+  h+=`<p class="center muted" style="margin-top:20px"><a href="#" onclick="resetAll();return false">Ulangi dari awal (hapus progres)</a></p>`;
+  $app.innerHTML=h;
+}
+function resetAll(){if(confirm('Hapus semua progres?')){S=fresh();save();renderHome()}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function openLevel(id){
+  clearInterval(KT);cur=LEVELS.concat(BONUS).find(l=>l.id===id);header();window.scrollTo(0,0);
+  ({learn:renderLearn,quiz:startQuiz,sort:startSort,card:startCard,detective:startDetect,recon:startRecon,kilat:startKilat,memori:startMemori,urut:startUrut,saldo:startSaldo})[cur.type]();
+}
+function confetti(n){for(let i=0;i<n;i++){const e=document.createElement('span');e.className='conf';e.textContent=['✨','⭐','🎉','🪙'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+function finish(stars,extra){
+  if(stars>=2)sfx.win();else sfx.lose();
+  
+  const old=S.stars[cur.id]||0;
+  if(stars>old)S.stars[cur.id]=stars;
+  save();header();
+  const idx=LEVELS.indexOf(cur),nxt=idx>=0?LEVELS[idx+1]:null;
+  const msg=['','Lumayan! Coba lagi untuk ★ lebih banyak.','Bagus sekali!','Sempurna! 🎉'][stars];
+  $app.innerHTML=`<div class="card result"><div class="st">${starsHTML(stars)}</div><h2>Misi Selesai!</h2><p>${msg}</p>
+  <p class="muted">+${stars*XPSTAR} XP untuk misi ini${old>=stars&&old>0?' (skor terbaikmu tetap '+old+' ★)':''}</p>${extra||''}
+  <div class="row" style="justify-content:center;margin-top:14px">
+  <button class="sec" onclick="openLevel('${cur.id}')">↻ Ulangi</button>
+  ${nxt?`<button onclick="openLevel('${nxt.id}')">Misi berikutnya ▶</button>`:''}
+  <button class="sec" onclick="goHome()">🏠 Peta Misi</button></div></div>`;
+}
+const starsFromWrong=w=>w===0?3:w===1?2:1;
+
+/* ================= LEARN ================= */
+function renderLearn(){
+  const tabs={
+   'Konsep':`<h3>Utang & Piutang</h3>
+   <table class="pl"><tr><th>Istilah</th><th>Artinya</th></tr>
+   <tr><td><b>Utang</b></td><td>Kewajiban perusahaan membayar kepada pihak lain (karena membeli secara kredit).</td></tr>
+   <tr><td><b>Piutang</b></td><td>Hak tagih perusahaan kepada pihak lain (karena menjual secara kredit).</td></tr>
+   <tr><td><b>Kreditur</b></td><td>Pihak yang berhak menerima pembayaran (pemasok).</td></tr>
+   <tr><td><b>Debitur</b></td><td>Pihak yang wajib membayar kepada perusahaan (pelanggan).</td></tr></table>
+   <h3>Kartu Utang & Kartu Piutang</h3>
+   <p>Keduanya adalah <b>buku besar pembantu</b> yang merinci mutasi dan saldo utang/piutang untuk <b>tiap kreditur/debitur</b>. Total saldo semua kartu harus sama dengan <b>akun kontrol</b> di buku besar (Utang Dagang / Piutang Dagang).</p>`,
+   'Dokumen':`<h3>Dokumen Sumber</h3><table class="pl"><tr><th>Kartu Utang</th><th>Kartu Piutang</th></tr>
+   <tr><td>Faktur Pembelian</td><td>Faktur Penjualan</td></tr><tr><td>Nota Debit (retur pembelian)</td><td>Nota Kredit (retur penjualan)</td></tr>
+   <tr><td>Bukti Kas Keluar (BKK)</td><td>Bukti Kas Masuk (BKM)</td></tr></table>
+   <div class="hint">Ingat: BKK = uang <b>keluar</b> (bayar utang). BKM = uang <b>masuk</b> (terima pelunasan piutang).</div>`,
+   'Debit / Kredit':`<h3>Aturan Pencatatan</h3><table class="pl"><tr><th>Transaksi</th><th>Kartu Utang</th><th>Kartu Piutang</th></tr>
+   <tr><td>Pembelian kredit</td><td><b>Kredit</b> (menambah)</td><td>—</td></tr>
+   <tr><td>Penjualan kredit</td><td>—</td><td><b>Debit</b> (menambah)</td></tr>
+   <tr><td>Pembayaran utang</td><td><b>Debit</b> (mengurangi)</td><td>—</td></tr>
+   <tr><td>Penerimaan pelunasan piutang</td><td>—</td><td><b>Kredit</b> (mengurangi)</td></tr>
+   <tr><td>Retur pembelian</td><td><b>Debit</b> (mengurangi)</td><td>—</td></tr>
+   <tr><td>Retur penjualan</td><td>—</td><td><b>Kredit</b> (mengurangi)</td></tr></table>
+   <div class="hint"><b>Rumus saldo</b><br>Kartu piutang: saldo baru = saldo lama + debit − kredit<br>Kartu utang: saldo baru = saldo lama + kredit − debit</div>`,
+   'Langkah':`<h3>8 Langkah Pencatatan</h3><ol>
+   <li>Kumpulkan dokumen sumber transaksi.</li><li>Identifikasi jenis transaksi.</li><li>Tentukan pihak terkait (kreditur/debitur).</li>
+   <li>Tentukan kartu yang dipakai (utang atau piutang).</li><li>Tentukan posisi debit/kredit dan nominal.</li>
+   <li>Catat pada kartu yang sesuai.</li><li>Hitung saldo berjalan.</li><li>Cocokkan total saldo kartu dengan akun kontrol di buku besar.</li></ol>
+   <div class="hint q"><b>Pertanyaan pemandu:</b> Dokumen apa dasarnya? Menambah atau mengurangi? Dicatat di sisi mana? Apakah saldo sudah sesuai?</div>`
+  };
+  const names=Object.keys(tabs);let active=0;
+  function draw(){
+    $app.innerHTML=`<div class="card"><h2>📘 Pusat Belajar</h2><div class="tabs">${names.map((n,i)=>`<button class="${i===active?'a':''}" onclick="tabGo(${i})">${n}</button>`).join('')}</div>${tabs[names[active]]}
+    <div class="row" style="margin-top:14px;justify-content:space-between"><button class="sec" onclick="goHome()">← Peta</button>
+    ${active<names.length-1?`<button onclick="tabGo(${active+1})">Lanjut ▶</button>`:`<button onclick="finish(3)">Saya sudah paham ✔</button>`}</div></div>`;
+  }
+  window.tabGo=i=>{active=i;draw();window.scrollTo(0,0)};
+  draw();
+}
+
+/* ================= QUIZ ================= */
+let Q;
+function startQuiz(){
+  Q={i:0,wrong:0,qs:shuffle(quizQ).map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return{q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a),e:q.e}}),answered:false,tried:false};
+  drawQuiz();
+}
+function drawQuiz(){
+  const q=Q.qs[Q.i];
+  $app.innerHTML=`<div class="card"><div class="muted">Soal ${Q.i+1} dari ${Q.qs.length}</div><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
+  <div class="big">${q.q}</div><div id="opts">${q.o.map((o,i)=>`<button class="opt" onclick="ansQuiz(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><div id="fb"></div></div>`;
+  Q.answered=false;Q.tried=false;
+}
+function ansQuiz(i){
+  if(Q.answered)return;const q=Q.qs[Q.i];const btns=document.querySelectorAll('#opts .opt');
+  if(i===q.a){
+    btns[i].classList.add('right');Q.answered=true;sfx.ok();
+    document.getElementById('fb').innerHTML=`<div class="fb ok">✔ Benar! ${q.e}</div><button onclick="nextQuiz()">${Q.i<Q.qs.length-1?'Soal berikutnya ▶':'Lihat hasil 🏁'}</button>`;
+  }else{
+    btns[i].classList.add('wrong');btns[i].disabled=true;sfx.bad();
+    if(!Q.tried){Q.wrong++;Q.tried=true}
+    document.getElementById('fb').innerHTML=`<div class="fb bad">✘ Belum tepat, coba lagi!</div>`;
+  }
+}
+function nextQuiz(){
+  Q.i++;if(Q.i<Q.qs.length)drawQuiz();
+  else{const n=Q.qs.length;const stars=Q.wrong<=1?3:Q.wrong<=3?2:1;finish(stars,`<p class="muted">Soal yang sempat salah di percobaan pertama: ${Q.wrong} dari ${n}</p>`)}
+}
+
+/* ================= SORT ================= */
+let SO;
+function startSort(){SO={i:0,wrong:0,items:shuffle(sortItems),done:false};drawSort()}
+function drawSort(){
+  const it=SO.items[SO.i];SO.done=false;
+  $app.innerHTML=`<div class="card"><div class="muted">Transaksi ${SO.i+1} dari ${SO.items.length}</div><div class="bar"><i style="width:${SO.i/SO.items.length*100}%"></i></div>
+  <div class="muted">Dari sudut pandang UD Maju Jaya, transaksi ini dicatat di mana?</div><div class="big">${it.t}</div>
+  <div class="sortbtns"><button onclick="ansSort('utang')">📕 Kartu Utang</button><button onclick="ansSort('piutang')">📗 Kartu Piutang</button></div><div id="fb"></div></div>`;
+}
+function ansSort(a){
+  if(SO.done)return;const it=SO.items[SO.i];
+  if(a===it.a){SO.done=true;sfx.ok();document.getElementById('fb').innerHTML=`<div class="fb ok">✔ Tepat! ${it.e}</div><button onclick="nextSort()">${SO.i<SO.items.length-1?'Berikutnya ▶':'Lihat hasil 🏁'}</button>`}
+  else{SO.wrong++;sfx.bad();document.getElementById('fb').innerHTML=`<div class="fb bad">✘ Belum tepat. Pikirkan lagi: apakah ini kewajiban membayar atau hak menagih?</div>`}
+}
+function nextSort(){SO.i++;if(SO.i<SO.items.length)drawSort();else finish(SO.wrong<=1?3:SO.wrong<=4?2:1,`<p class="muted">Jumlah jawaban keliru: ${SO.wrong}</p>`)}
+
+/* ================= CARD LEVELS ================= */
+let CS,wrongChecks,usedHelp,showHelp,lastRes,revealed;
+function startCard(){
+  CS=cur.cards.map(c=>c.rows.map(r=>({side:r.example?r.__side||T[r.type].side:null,saldo:''})));
+  // prefill example rows
+  cur.cards.forEach((c,ci)=>{let s=c.opening;c.rows.forEach((r,ri)=>{const t=T[r.type];s+=(t.eff==='menambah'?r.amount:-r.amount);r.__saldo=s;if(r.example)CS[ci][ri].saldo=String(s)})});
+  wrongChecks=0;usedHelp=false;showHelp=cur.help==='high';lastRes=null;revealed=false;
+  drawCard();
+}
+function helpPanel(){
+  return `<div class="hint"><b>Petunjuk umum</b><table class="pl"><tr><th>Transaksi</th><th>Kartu Utang</th><th>Kartu Piutang</th></tr>
+  <tr><td>Pembelian kredit</td><td>Kredit (+)</td><td>—</td></tr><tr><td>Penjualan kredit</td><td>—</td><td>Debit (+)</td></tr>
+  <tr><td>Bayar utang / retur pembelian</td><td>Debit (−)</td><td>—</td></tr><tr><td>Terima pelunasan / retur penjualan</td><td>—</td><td>Kredit (−)</td></tr></table>
+  Kartu piutang: saldo = lama + debit − kredit · Kartu utang: saldo = lama + kredit − debit</div>`;
+}
+const LOQ=['Dokumen apa yang menjadi dasar pencatatan?','Transaksi ini menambah atau mengurangi?','Di sisi mana nominal harus dicatat?','Apakah saldo berjalan sudah sesuai?'];
+function drawCard(){
+  const h=cur.help;
+  let out=`<div class="card"><h2>${cur.icon} ${cur.title}</h2><p>${cur.intro}</p>`;
+  if(h==='high')out+=`<div class="hint">🧭 <b>Langkah:</b> (1) baca dokumen, (2) tentukan menambah/mengurangi, (3) klik kolom <b>Debit</b> atau <b>Kredit</b>, (4) hitung dan ketik saldo berjalan.</div>`+helpPanel();
+  if(h==='mid')out+=`<button class="sec" onclick="showHelp=!showHelp;drawCard()">${showHelp?'Sembunyikan':'Lihat'} petunjuk umum</button>${showHelp?helpPanel():''}`;
+  if(h==='low')out+=`<div class="hint q"><b>Pertanyaan pengarah:</b><br>${LOQ.map(q=>'• '+q).join('<br>')}</div>
+    ${usedHelp?helpPanel():`<button class="sec" onclick="usedHelp=true;drawCard()">Saya butuh bantuan (maks. ★★ )</button>`}`;
+  out+='</div>';
+  cur.cards.forEach((c,ci)=>{
+    out+=`<div class="card"><h3>${c.kind==='utang'?'📕 Kartu Utang':'📗 Kartu Piutang'} — ${esc(c.party)}</h3><p class="muted">${c.story}</p><div class="tw"><table class="kt"><thead><tr><th>Tgl</th><th>Keterangan / No. Dokumen</th><th>Debit (Rp)</th><th>Kredit (Rp)</th><th>Saldo (Rp)</th></tr></thead><tbody>`;
+    out+=`<tr><td>1 Jan</td><td>Saldo awal</td><td></td><td></td><td class="sal">${fmt(c.opening)}</td></tr>`;
+    c.rows.forEach((r,ri)=>{
+      const st=CS[ci][ri],res=lastRes&&lastRes[ci]&&lastRes[ci][ri];
+      const locked=r.example||revealed;
+      const cell=sd=>{
+        if(st.side===sd)return `<div class="cell"><button class="filled" ${locked?'disabled':''} onclick="pick(${ci},${ri},'${sd}')">${fmt(r.amount)}</button></div>`;
+        return `<div class="cell"><button ${locked?'disabled':''} onclick="pick(${ci},${ri},'${sd}')">${sideName(sd)}</button></div>`;
+      };
+      out+=`<tr class="${res?(res.ok?'ok':'bad'):''}"><td>${r.date}</td><td><b>${r.doc}</b><br><span class="muted">${r.desc}</span></td><td>${cell('D')}</td><td>${cell('K')}</td>
+      <td>${locked?`<b>${fmt(r.__saldo)}</b>`:`<input type="text" inputmode="numeric" placeholder="Saldo" value="${st.saldo}" oninput="CS[${ci}][${ri}].saldo=this.value">`}</td></tr>`;
+      if(h==='high')out+=`<tr><td></td><td colspan="4"><div class="hint" style="margin:0">💡 ${why(r.type)}</div></td></tr>`;
+      if(h==='low'&&!r.example)out+=`<tr><td></td><td colspan="4" class="muted">❓ ${LOQ[1]} → ${LOQ[2]}</td></tr>`;
+    });
+    out+='</tbody></table></div></div>';
+  });
+  out+=`<div id="fb"></div><div class="row"><button onclick="checkCard()" ${revealed?'disabled':''}>✔ Cek Jawaban</button><button class="sec" onclick="goHome()">← Peta</button></div>`;
+  $app.innerHTML=out;
+  if(lastRes)showCardFb();
+}
+function pick(ci,ri,sd){const st=CS[ci][ri];st.side=st.side===sd?null:sd;drawCard()}
+let fbHTML='';
+function checkCard(){
+  lastRes=[];let bad=0,msgs=[];
+  cur.cards.forEach((c,ci)=>{
+    lastRes[ci]=[];
+    c.rows.forEach((r,ri)=>{
+      const st=CS[ci][ri],t=T[r.type];
+      const sideOk=st.side===t.side,sv=num(st.saldo),saldoOk=sv===r.__saldo;
+      const ok=sideOk&&saldoOk;lastRes[ci][ri]={ok,sideOk,saldoOk};
+      if(!ok){bad++;
+        let m=`${c.party}, baris ${ri+1}: `;
+        if(!st.side)m+='pilih dulu Debit atau Kredit. ';
+        else if(!sideOk)m+='posisi Debit/Kredit belum tepat. ';
+        if(st.side===t.side&&!saldoOk)m+=sv===null?'saldo belum diisi.':'saldo belum tepat (cek rumus saldo).';
+        msgs.push(m);}
+    });
+  });
+  if(bad===0){
+    const stars=Math.min(starsFromWrong(wrongChecks),usedHelp?2:3);
+    sfx.ok();drawCard();setTimeout(()=>finish(stars),700);
+    document.getElementById('fb').innerHTML='<div class="fb ok">🎉 Semua benar!</div>';return;
+  }
+  wrongChecks++;sfx.bad();
+  fbHTML=`<div class="fb bad">Masih ada ${bad} baris yang belum tepat (cek ke-${wrongChecks}).</div>`;
+  const showDetail=!(cur.help==='none'&&wrongChecks<2);
+  if(showDetail)fbHTML+=`<div class="hint">${msgs.join('<br>')}<br><i>Ingat: kesalahan saldo di baris atas akan terbawa ke baris bawah.</i></div>`;
+  else fbHTML+=`<div class="hint">Periksa lagi sendiri dulu. Petunjuk akan muncul pada pengecekan berikutnya.</div>`;
+  if(wrongChecks>=3){
+    revealed=true;sfx.lose();
+    cur.cards.forEach((c,ci)=>c.rows.forEach((r,ri)=>{CS[ci][ri].side=T[r.type].side;CS[ci][ri].saldo=String(r.__saldo)}));
+    lastRes=null;fbHTML=`<div class="fb info">Kunci jawaban ditampilkan. Pelajari polanya, lalu ulangi misi ini untuk bintang lebih banyak.</div><button onclick="finish(1)">Lanjut ▶</button>`;
+  }
+  drawCard();
+}
+function showCardFb(){const f=document.getElementById('fb');if(f)f.innerHTML=fbHTML}
+// reset fbHTML when starting
+const _sc=startCard;startCard=function(){fbHTML='';_sc()};
+
+/* ================= DETECTIVE ================= */
+let D;
+function startDetect(){D={i:0,wrong:0,sel:null,reason:null,stage:0};drawDetect()}
+function drawDetect(){
+  const d=DETECT[D.i];
+  let h=`<div class="card"><div class="muted">Kasus ${D.i+1} dari ${DETECT.length}</div><h2>🕵️ ${d.kind==='utang'?'Kartu Utang':'Kartu Piutang'} — ${d.party}</h2><p>${d.story}</p>
+  <div class="tw"><table class="kt"><thead><tr><th>Tgl</th><th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Saldo</th></tr></thead><tbody>
+  <tr><td>—</td><td>Saldo awal</td><td></td><td></td><td class="sal">${fmt(d.opening)}</td></tr>`;
+  d.rows.forEach((r,i)=>{h+=`<tr class="pickrow ${D.sel===i?'sel':''}" onclick="selRow(${i})"><td>${r.date}</td><td>${r.desc}</td><td>${r.D?fmt(r.D):''}</td><td>${r.K?fmt(r.K):''}</td><td class="sal">${fmt(r.s)}</td></tr>`});
+  h+=`</tbody></table></div><p class="muted">👆 Klik baris yang menurutmu salah pertama kali.</p>`;
+  if(D.sel!==null){
+    h+=`<div class="reasonbox"><b>Mengapa baris ${D.sel+1} salah?</b>`;
+    d.reasons.forEach((r,i)=>{h+=`<button class="opt ${D.reason===i?'right':''}" onclick="selReason(${i})">${r}</button>`});
+    h+=`<b>Berapa saldo akhir yang benar? (Rp)</b><div style="max-width:260px;margin:6px 0"><input type="text" id="endv" inputmode="numeric" placeholder="contoh: 1.000.000"></div></div>
+    <button onclick="checkDetect()">✔ Cek Jawaban</button>`;
+  }
+  h+=`<div id="fb"></div></div>`;
+  $app.innerHTML=h;
+}
+function selRow(i){D.sel=i;D.reason=null;drawDetect()}
+function selReason(i){const v=document.getElementById('endv');const keep=v?v.value:'';D.reason=i;drawDetect();const nv=document.getElementById('endv');if(nv)nv.value=keep}
+function checkDetect(){
+  const d=DETECT[D.i];const v=num(document.getElementById('endv').value);let msgs=[];
+  if(D.sel!==d.wrong)msgs.push('Baris yang kamu pilih bukan sumber kesalahan pertama. Periksa posisi Debit/Kredit setiap baris dari atas.');
+  if(D.reason!==d.ra)msgs.push('Alasanmu belum tepat. Pikirkan: transaksi itu menambah atau mengurangi?');
+  if(v!==d.end)msgs.push('Saldo akhir belum tepat. Hitung ulang dari saldo awal dengan posisi yang benar.');
+  if(msgs.length){D.wrong++;sfx.bad();document.getElementById('fb').innerHTML=`<div class="fb bad">${msgs.join('<br>')}</div>`;return}
+  sfx.ok();document.getElementById('fb').innerHTML=`<div class="fb ok">✔ Detektif jitu! Saldo akhir yang benar: Rp${fmt(d.end)}.</div><button onclick="nextDetect()">${D.i<DETECT.length-1?'Kasus berikutnya ▶':'Selesai 🏁'}</button>`;
+}
+function nextDetect(){
+  if(D.i<DETECT.length-1){D.i++;D.sel=null;D.reason=null;drawDetect()}
+  else finish(starsFromWrong(Math.min(D.wrong,2)))
+}
+
+/* ================= RECON ================= */
+let RC;
+function startRecon(){RC={i:0,wrong:0,pick:null};drawRecon()}
+function drawRecon(){
+  const k=RECON[RC.i];
+  $app.innerHTML=`<div class="card"><div class="muted">${k.title} dari ${RECON.length}</div><h2>⚖️ Rekonsiliasi Kartu dengan Akun Kontrol</h2>
+  <table class="pl"><tr><th>Kartu</th><th>Saldo akhir (Rp)</th></tr>${k.cards.map(c=>`<tr><td>${c[0]}</td><td>${fmt(c[1])}</td></tr>`).join('')}</table>
+  <p>Saldo akun <b>${k.ctrl}</b> di buku besar: <b>Rp${fmt(k.ctrlv)}</b></p>
+  <b>1. Jumlah seluruh saldo kartu (Rp)</b><div style="max-width:260px;margin:6px 0"><input type="text" id="tot" inputmode="numeric"></div>
+  <b>2. Kesimpulanmu</b>
+  <button class="opt ${RC.pick===true?'right':''}" onclick="RC.pick=true;keepRecon()">Cocok: total saldo kartu sama dengan akun kontrol</button>
+  <button class="opt ${RC.pick===false?'right':''}" onclick="RC.pick=false;keepRecon()">Tidak cocok: ada selisih, perlu ditelusuri</button>
+  <button onclick="checkRecon()">✔ Cek Jawaban</button><div id="fb"></div></div>`;
+}
+function keepRecon(){const v=document.getElementById('tot').value;drawRecon();document.getElementById('tot').value=v}
+function checkRecon(){
+  const k=RECON[RC.i],v=num(document.getElementById('tot').value);
+  if(v!==k.total||RC.pick!==k.ok){RC.wrong++;sfx.bad();document.getElementById('fb').innerHTML=`<div class="fb bad">Belum tepat. Jumlahkan semua saldo kartu, lalu bandingkan dengan akun kontrol.</div>`;return}
+  sfx.ok();document.getElementById('fb').innerHTML=`<div class="fb ok">✔ ${k.expl}</div><button onclick="nextRecon()">${RC.i<RECON.length-1?'Kasus berikutnya ▶':'Selesai 🏁'}</button>`;
+}
+function nextRecon(){if(RC.i<RECON.length-1){RC.i++;RC.pick=null;drawRecon()}else finish(starsFromWrong(Math.min(RC.wrong,2)))}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInterval(musTimer);else applyMus()});
+renderHome();applyMus();
+</script>
+</body>
+</html>
